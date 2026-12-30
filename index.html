@@ -289,6 +289,12 @@
                     <input type="number" id="agentAdditions" placeholder="0" oninput="calculate()" />
                 </div>
 
+                <!-- תוספות מימון ליבואן -->
+                <div class="form-group" style="margin-bottom: 15px; background: #fff; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1">
+                    <label style="color: #0f766e">תוספות מימון ליבואן (ללא מע"מ - לא נכלל בחישוב ההנחה):</label>
+                    <input type="number" id="importerAdditions" placeholder="0" oninput="calculate()" />
+                </div>
+
                 <!-- אגרת רישוי פטורה ממע"מ -->
                 <div class="form-group" style="margin-bottom: 15px; background: #fff; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1">
                     <label style="color: #0284c7">אגרת רישוי (פטורה ממע"מ):</label>
@@ -358,7 +364,12 @@
                 const discountValue = parseFloat(document.getElementById("discountValue").value) || 0;
                 const licenseFee = parseFloat(document.getElementById("licenseFee").value) || 0;
                 const agentAdditions = parseFloat(document.getElementById("agentAdditions").value) || 0;
+                const importerAdditions = parseFloat(document.getElementById("importerAdditions").value) || 0;
                 const downPayment = parseFloat(document.getElementById("downPayment").value) || 0;
+
+                const importerAdditionsGross = Math.round(importerAdditions * 1.18);
+                const agentAdditionsGross = Math.round(agentAdditions * 1.18);
+                const downPaymentGross = Math.round(downPayment * 1.18);
 
                 let importerGross = 0;
                 let agentGross = 0;
@@ -366,13 +377,11 @@
                 if (isParallel) {
                     // ביבואן מקביל - כל סכום העסקה מועבר לחשבון הסוכן
                     const carPriceGross = Math.round(carPrice * 1.18);
-                    const agentAdditionsGross = Math.round(agentAdditions * 1.18);
-                    const downPaymentGross = Math.round(downPayment * 1.18);
 
                     importerGross = 0;
-                    agentGross = carPriceGross + agentAdditionsGross + licenseFee - downPaymentGross;
+                    agentGross = carPriceGross + agentAdditionsGross + importerAdditionsGross + licenseFee - downPaymentGross;
                 } else {
-                    // ביבואן רשמי - חלוקת הכספים הרגילה
+                    // ביבואן רשמי - חלוקת הכספים הרגילה (ההנחה חלה רק על carPrice)
                     let agentBase = 0;
                     if (discountType === "percent") {
                         agentBase = carPrice * (discountValue / 100);
@@ -394,11 +403,8 @@
                     const agentGrossBeforeLicense = Math.round(agentNet * 1.18);
                     const importerGrossBeforeLicense = Math.round(importerNet * 1.18);
 
-                    const agentAdditionsGross = Math.round(agentAdditions * 1.18);
-                    const downPaymentGross = Math.round(downPayment * 1.18);
-
                     agentGross = agentGrossBeforeLicense - licenseFee + agentAdditionsGross - downPaymentGross;
-                    importerGross = importerGrossBeforeLicense + licenseFee;
+                    importerGross = importerGrossBeforeLicense + importerAdditionsGross + licenseFee;
                 }
 
                 document.getElementById("importerFinal").innerText = importerGross.toLocaleString();
